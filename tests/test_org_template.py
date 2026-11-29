@@ -205,6 +205,12 @@ exit 0
         assert "profile import" in calls
         assert "--yes" not in calls
 
+        trust_idx = res.stdout.find("plugin trust org-links --yes")
+        enable_idx = res.stdout.find("plugin enable org-links --yes")
+        assert trust_idx != -1, res.stdout
+        assert enable_idx != -1, res.stdout
+        assert trust_idx < enable_idx, res.stdout
+
     if shutil.which("shellcheck"):
         sc = subprocess.run(
             ["shellcheck", str(ONBOARD_SCRIPT)],
@@ -213,3 +219,28 @@ exit 0
             check=False,
         )
         assert sc.returncode == 0, sc.stdout + sc.stderr
+
+
+def test_onboard_invalid_policy_json_exits_nonzero(tmp_path: Path) -> None:
+    repo_copy = tmp_path / "org-template"
+    shutil.copytree(REPO_ROOT, repo_copy, ignore=shutil.ignore_patterns(".git", ".pytest_cache", "__pycache__"))
+    (repo_copy / "policy" / "hornero-apps-policy.json").write_text("{invalid json", encoding="utf-8")
+
+    mock_bin = tmp_path / "horneroctl"
+    mock_bin.write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8")
+    mock_bin.chmod(0o755)
+
+    env = os.environ.copy()
+    env["HORNEROCTL_BIN"] = str(mock_bin)
+    env["XDG_DATA_HOME"] = str(tmp_path / "data")
+    env["XDG_CONFIG_HOME"] = str(tmp_path / "config")
+
+    res = subprocess.run(
+        ["bash", str(repo_copy / "scripts" / "onboard.sh"), "--dry-run"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode != 0
+    assert "JSONDecodeError" in res.stderr or "Expecting" in res.stderr

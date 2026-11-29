@@ -22,7 +22,7 @@ Organizations—from software engineering and AI-native teams to creative studio
 - [`profiles/org-base.json`](profiles/org-base.json) — Portable `WorkspaceProfileBundle` setting baseline `power` and `extensions` domains while leaving `experience` (`mode`, `theme`, `layout_preset`) untouched so employees keep full desktop freedom.
 - [`extensions/org-links/`](extensions/org-links/) — Minimal, validated PluginKit 4 extension surfacing organization links in the Hornero Shell bar and dashboard without modifying upstream Hornero Shell.
 - [`branding/README.md`](branding/README.md) — Guidance on layering org wallpapers/appearance cleanly via `hornero-appearance` and `seed-user.sh`.
-- [`scripts/onboard.sh`](scripts/onboard.sh) — Idempotent, `--dry-run`-first onboarding script (`--team base|engineering|studio|research`) built purely on `horneroctl`—no proprietary MDM required.
+- [`scripts/onboard.sh`](scripts/onboard.sh) — Idempotent, `--dry-run`-first onboarding script (`--team base|engineering|studio|research`) built purely on `horneroctl`—no proprietary MDM required. When applying (`--yes`), it validates, installs, explicitly trusts (`horneroctl plugin trust org-links --yes`), and enables (`horneroctl plugin enable org-links --yes`) the local extension before applying the baseline profile.
 - [`docs/ADOPTION-GUIDE.md`](docs/ADOPTION-GUIDE.md) & [`docs/GOVERNANCE.md`](docs/GOVERNANCE.md) — Rollout stages, drift checks, and upstream contribution boundaries.
 
 ## Multi-Team Use Cases

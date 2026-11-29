@@ -118,7 +118,7 @@ fi
 POLICY_FILE="$REPO_ROOT/policy/hornero-apps-policy.json"
 [[ -f $POLICY_FILE ]] || die "missing policy file: $POLICY_FILE"
 
-mapfile -t POLICY_ARGS < <(python3 - "$POLICY_FILE" <<'PY'
+POLICY_RAW="$(python3 - "$POLICY_FILE" <<'PY'
 import json
 import sys
 
@@ -131,13 +131,14 @@ print(str(doc.get("aurPolicy", "opt-in")))
 print(str(doc.get("proprietaryPolicy", "opt-in")))
 print(",".join(doc.get("allowedSources", [])))
 PY
-)
+)"
+mapfile -t POLICY_ARGS <<< "$POLICY_RAW"
 
 VERIFIED_ONLY="${POLICY_ARGS[0]}"
 OSS_ONLY="${POLICY_ARGS[1]}"
 AUR_POLICY="${POLICY_ARGS[2]}"
 PROP_POLICY="${POLICY_ARGS[3]}"
-ALLOWED_SRCS="${POLICY_ARGS[4]}"
+ALLOWED_SRCS="${POLICY_ARGS[4]:-}"
 
 log "Step 2/5: Applying Hornero Apps source policy ($MODE_FLAG)"
 "$HORNEROCTL_BIN" store policy set \
@@ -163,11 +164,11 @@ if [[ -n $TEAM_MANIFEST ]]; then
   "$HORNEROCTL_BIN" store manifest apply "$TEAM_MANIFEST" "$MODE_FLAG"
 fi
 
-# 4. Install & enable local organization PluginKit extension.
+# 4. Install, trust & enable local organization PluginKit extension.
 PLUGIN_DIR="$REPO_ROOT/extensions/org-links"
 PLUGIN_DEST="${XDG_DATA_HOME:-$HOME/.local/share}/hornero/plugins/org-links"
 if [[ $SKIP_PLUGIN -eq 0 ]]; then
-  log "Step 4/5: Validating and staging local extension 'org-links' ($MODE_FLAG)"
+  log "Step 4/5: Validating, staging, trusting, and enabling local extension 'org-links' ($MODE_FLAG)"
   "$HORNEROCTL_BIN" plugin validate "$PLUGIN_DIR"
   if [[ -d $PLUGIN_DEST ]]; then
     log "Extension 'org-links' is already installed at $PLUGIN_DEST (skipping install-local)"
@@ -175,8 +176,10 @@ if [[ $SKIP_PLUGIN -eq 0 ]]; then
     "$HORNEROCTL_BIN" plugin install-local "$PLUGIN_DIR" "$MODE_FLAG"
   fi
   if [[ $MODE == "yes" ]]; then
-    "$HORNEROCTL_BIN" plugin enable org-links --yes || true
+    "$HORNEROCTL_BIN" plugin trust org-links --yes
+    "$HORNEROCTL_BIN" plugin enable org-links --yes
   else
+    log "Dry run: would run: $HORNEROCTL_BIN plugin trust org-links --yes"
     log "Dry run: would run: $HORNEROCTL_BIN plugin enable org-links --yes"
   fi
 else
