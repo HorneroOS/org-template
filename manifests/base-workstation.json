@@ -1,0 +1,32 @@
+{
+  "apiVersion": "hornero.os/v1",
+  "kind": "ApplicationManifest",
+  "schemaVersion": 1,
+  "policy": {
+    "allowedSources": [
+      "arch_native",
+      "flatpak",
+      "appimage",
+      "webapp",
+      "vendor_repo",
+      "guided"
+    ],
+    "verifiedOnly": true,
+    "openSourceOnly": false,
+    "aurPolicy": "disabled",
+    "proprietaryPolicy": "opt-in"
+  },
+  "apps": [
+    "firefox",
+    "libreoffice",
+    "thunderbird",
+    "signal",
+    "keepassxc",
+    "tailscale",
+    "proton-vpn",
+    "localsend",
+    "flatseal",
+    "pika-backup",
+    "nextcloud-desktop"
+  ]
+}

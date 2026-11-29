@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 3,
+  "pluginKit": 4,
+  "id": "org-links",
+  "name": "Organization Links",
+  "version": "1.0.0",
+  "description": "Displays an organization status badge in the bar and internal link directory on the dashboard without modifying Hornero Shell.",
+  "author": "Organization Platform Team",
+  "license": "MIT",
+  "entrypoint": "Main.qml",
+  "files": [
+    "Main.qml",
+    "Dashboard.qml",
+    "README.md",
+    "LICENSE"
+  ],
+  "capabilities": {
+    "processCommands": [],
+    "networkHosts": [],
+    "settings": {
+      "orgName": {
+        "type": "string",
+        "default": "MyOrg",
+        "minLength": 1,
+        "maxLength": 24,
+        "title": "Organization label",
+        "group": "Identity"
+      },
+      "portalHost": {
+        "type": "string",
+        "default": "intranet.example.org",
+        "maxLength": 120,
+        "title": "Internal portal host",
+        "group": "Links"
+      },
+      "docsHost": {
+        "type": "string",
+        "default": "handbook.example.org",
+        "maxLength": 120,
+        "title": "Handbook host",
+        "group": "Links"
+      },
+      "helpdeskHost": {
+        "type": "string",
+        "default": "support.example.org",
+        "maxLength": 120,
+        "title": "IT helpdesk host",
+        "group": "Links"
+      }
+    }
+  },
+  "placement": "bar",
+  "surfaces": {
+    "dashboard": {
+      "entrypoint": "Dashboard.qml",
+      "size": "compact",
+      "category": "Workspace"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "apiVersion": "hornero.os/v1",
+  "kind": "ApplicationManifest",
+  "schemaVersion": 1,
+  "policy": {
+    "allowedSources": [
+      "arch_native",
+      "flatpak",
+      "appimage",
+      "webapp",
+      "vendor_repo",
+      "guided"
+    ],
+    "verifiedOnly": true,
+    "openSourceOnly": false,
+    "aurPolicy": "disabled",
+    "proprietaryPolicy": "opt-in"
+  },
+  "apps": [
+    "blender",
+    "krita",
+    "gimp",
+    "inkscape",
+    "kdenlive",
+    "obs-studio",
+    "darktable",
+    "rawtherapee",
+    "scribus",
+    "penpot",
+    "ardour",
+    "audacity",
+    "carla",
+    "guitarix",
+    "musescore-studio",
+    "lmms"
+  ]
+}

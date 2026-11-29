@@ -1,0 +1,52 @@
+{
+  "api_version": "hornero.os/v1",
+  "kind": "WorkspaceProfileBundle",
+  "portable": true,
+  "profile": {
+    "api_version": "hornero.os/v1",
+    "kind": "WorkspaceProfile",
+    "id": "org-base",
+    "name": "Organization Baseline",
+    "description": "Shared organization baseline for power and approved extensions while preserving employee choice over compositor, layout preset, and Signal theme.",
+    "hostname": "",
+    "created_at": "2026-11-29T00:00:00Z",
+    "updated_at": "2026-11-29T00:00:00Z",
+    "domains": [
+      "power",
+      "extensions"
+    ],
+    "experience": {
+      "mode": "",
+      "theme": "",
+      "layout_preset": ""
+    },
+    "audio": {
+      "studio_audio_mode": "",
+      "clock_rate": "",
+      "clock_quantum": "",
+      "clock_min_quantum": "",
+      "clock_max_quantum": "",
+      "default_sink": "",
+      "default_sink_desc": "",
+      "default_source": "",
+      "default_source_desc": "",
+      "pipewire_dropins": [],
+      "jack_dropins": [],
+      "links": [],
+      "stream_routes": [],
+      "qpwgraph_patchbay": ""
+    },
+    "power": {
+      "profile": "balanced",
+      "idle_inhibitor": false
+    },
+    "extensions": {
+      "enabled": [
+        "org-links"
+      ]
+    },
+    "apps": []
+  },
+  "pipewire_dropin_files": {},
+  "jack_dropin_files": {}
+}

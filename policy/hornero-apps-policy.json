@@ -1,0 +1,17 @@
+{
+  "apiVersion": "hornero.os/v1",
+  "kind": "SoftwarePolicy",
+  "allowedSources": [
+    "arch_native",
+    "flatpak",
+    "appimage",
+    "webapp",
+    "vendor_repo",
+    "guided"
+  ],
+  "aurPolicy": "disabled",
+  "proprietaryPolicy": "opt-in",
+  "flatpakDefaultScope": "user",
+  "verifiedOnly": true,
+  "openSourceOnly": false
+}
