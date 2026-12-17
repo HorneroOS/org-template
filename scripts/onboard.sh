@@ -171,7 +171,13 @@ if [[ $SKIP_PLUGIN -eq 0 ]]; then
   log "Step 4/5: Validating, staging, trusting, and enabling local extension 'org-links' ($MODE_FLAG)"
   "$HORNEROCTL_BIN" plugin validate "$PLUGIN_DIR"
   if [[ -d $PLUGIN_DEST ]]; then
-    log "Extension 'org-links' is already installed at $PLUGIN_DEST (skipping install-local)"
+    if [[ $MODE == "yes" ]]; then
+      log "Updating existing extension 'org-links' at $PLUGIN_DEST"
+      rm -rf "$PLUGIN_DEST"
+      "$HORNEROCTL_BIN" plugin install-local "$PLUGIN_DIR" "$MODE_FLAG"
+    else
+      log "Dry run: would refresh existing extension 'org-links' at $PLUGIN_DEST"
+    fi
   else
     "$HORNEROCTL_BIN" plugin install-local "$PLUGIN_DIR" "$MODE_FLAG"
   fi
