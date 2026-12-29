@@ -8,6 +8,90 @@ This guide explains how an IT or platform engineering team adopts **shared upstr
 - `horneroctl` available on `PATH` (shipped by `HorneroOS/hornero`).
 - Git access to your organization's fork/clone of this template repository.
 
+### Five-minute quickstart
+
+Use **Use this template** to create a repository for your organization.
+Clone **that copy** and work from its root. Start with a pilot workstation
+and the prerequisites above; local checks also need Python 3, pytest and
+ShellCheck.
+
+**1. Pick one source policy.** Replace the contents of
+`policy/hornero-apps-policy.json` with **one** of these complete examples.
+Check the `policy` block and app list in the base and selected role
+manifests against your choices. A valid JSON schema alone doesn't tell
+you that every requested app is available under the policy.
+
+**Verified open source only.** Limit sources to native packages and
+Flatpak, block proprietary apps and keep the AUR disabled.
+
+```json
+{
+  "apiVersion": "hornero.os/v1",
+  "kind": "SoftwarePolicy",
+  "allowedSources": [
+    "arch_native",
+    "flatpak"
+  ],
+  "aurPolicy": "disabled",
+  "proprietaryPolicy": "block",
+  "flatpakDefaultScope": "user",
+  "verifiedOnly": true,
+  "openSourceOnly": true
+}
+```
+
+**Engineering with opt-in proprietary apps.** Allow vendor repositories
+and AppImages as well. Keep verification on and require opt-in instead of
+blanket approval for proprietary software. This sets the workstation
+policy, not an exception tied automatically to the engineering role.
+
+```json
+{
+  "apiVersion": "hornero.os/v1",
+  "kind": "SoftwarePolicy",
+  "allowedSources": [
+    "arch_native",
+    "flatpak",
+    "vendor_repo",
+    "appimage"
+  ],
+  "aurPolicy": "disabled",
+  "proprietaryPolicy": "opt-in",
+  "flatpakDefaultScope": "user",
+  "verifiedOnly": true,
+  "openSourceOnly": false
+}
+```
+
+**2. Point the links at your organization.** In
+`extensions/org-links/manifest.json`, edit the `default` fields under
+`capabilities.settings`. For example, set `orgName.default` to
+`Example Labs`, `portalHost.default` to `portal.example.org`,
+`docsHost.default` to `docs.example.org` and `helpdeskHost.default` to
+`help.example.org`. Use hostnames without a scheme or path. Leave the
+setting definitions and plugin metadata in place.
+
+**3. Check the overlay locally.** These tests use a mock `horneroctl`
+for the onboarding flow.
+
+```bash
+shellcheck scripts/onboard.sh
+pytest -v
+```
+
+**4. Preview one role** on the pilot workstation with `horneroctl` on
+your path. Choose `engineering`, `studio`, `research` or `base` (base
+manifest only).
+
+```bash
+./scripts/onboard.sh --team engineering --dry-run
+```
+
+Review the policy, base manifest and role manifest before applying
+anything. The script passes `--dry-run` to the apply steps, but also
+runs health checks and calls `store manifest import` without that flag.
+Use the mocked tests above if you only want to exercise the flow.
+
 ## 2. Rollout Stages
 
 ### Stage A — Pilot (1–3 workstations)

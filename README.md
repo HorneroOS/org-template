@@ -4,6 +4,9 @@
 
 Organizations—from software engineering and AI-native teams to creative studios, audiovisual/music production houses, research labs, and general corporate workstations—can standardize software trust policies, role-based application sets, internal shell widgets, and baseline workstation profiles as a lightweight Git overlay on top of standard upstream HorneroOS releases.
 
+Start with the [five-minute quickstart](docs/ADOPTION-GUIDE.md#five-minute-quickstart)
+for two example policies, local checks and a role preview.
+
 ## Why Shared Upstream + Overlay (Not a Private OS Fork)
 
 | Approach | Maintenance burden | Security & updates | Employee workstation freedom |
