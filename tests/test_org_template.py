@@ -96,6 +96,64 @@ def test_manifests_schema_and_catalog(filename: str) -> None:
         assert not unknown, f"{filename} references unknown catalog app IDs: {unknown}"
 
 
+def _check_manifest_policy(path: Path, org: dict, base_apps: set[str]) -> None:
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    policy = manifest["policy"]
+    extra = set(policy["allowedSources"]) - set(org["allowedSources"])
+    assert not extra, f"{path.name}: disallowed sources {sorted(extra)}"
+    if org["aurPolicy"] == "disabled":
+        assert "aur" not in policy["allowedSources"], f"{path.name}: AUR is disabled"
+
+    # A role can be stricter than the organization, but cannot relax its rules.
+    for key, levels in (
+        ("aurPolicy", ("disabled", "opt-in", "allowed")),
+        ("proprietaryPolicy", ("block", "opt-in", "allow")),
+    ):
+        assert levels.index(policy[key]) <= levels.index(org[key]), f"{path.name}: weaker {key}"
+    for key in ("verifiedOnly", "openSourceOnly"):
+        assert not org[key] or policy[key], f"{path.name}: weaker {key}"
+
+    overlap = base_apps.intersection(manifest["apps"])
+    assert not overlap, f"{path.name}: apps already in base {sorted(overlap)}"
+
+
+def test_manifests_respect_org_policy_and_extend_base() -> None:
+    org = json.loads(POLICY_FILE.read_text(encoding="utf-8"))
+    base = MANIFESTS_DIR / "base-workstation.json"
+    _check_manifest_policy(base, org, set())
+    base_apps = set(json.loads(base.read_text(encoding="utf-8"))["apps"])
+    for path in sorted(MANIFESTS_DIR.glob("*.json")):
+        if path != base:
+            _check_manifest_policy(path, org, base_apps)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "problem"),
+    [
+        ("allowedSources", ["aur"], "disallowed sources"),
+        ("aurPolicy", "allowed", "weaker aurPolicy"),
+        ("proprietaryPolicy", "allow", "weaker proprietaryPolicy"),
+        ("verifiedOnly", False, "weaker verifiedOnly"),
+        ("openSourceOnly", False, "weaker openSourceOnly"),
+    ],
+)
+def test_manifest_cannot_weaken_policy(tmp_path: Path, field, value, problem) -> None:
+    org = json.loads(POLICY_FILE.read_text(encoding="utf-8"))
+    org["openSourceOnly"] = True
+    role = tmp_path / "role.json"
+    role.write_text(json.dumps({"policy": {**org, field: value}, "apps": []}), encoding="utf-8")
+    with pytest.raises(AssertionError, match=problem):
+        _check_manifest_policy(role, org, set())
+
+
+def test_role_cannot_repeat_base_app(tmp_path: Path) -> None:
+    org = json.loads(POLICY_FILE.read_text(encoding="utf-8"))
+    role = tmp_path / "role.json"
+    role.write_text(json.dumps({"policy": org, "apps": ["firefox"]}), encoding="utf-8")
+    with pytest.raises(AssertionError, match="apps already in base.*firefox"):
+        _check_manifest_policy(role, org, {"firefox"})
+
+
 def test_profile_bundle_schema() -> None:
     bundle = json.loads(PROFILE_FILE.read_text(encoding="utf-8"))
     assert bundle["api_version"] == "hornero.os/v1"
